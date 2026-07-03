@@ -190,7 +190,7 @@ function BotonCompartir({ idPartido, titulo, veredicto, version }: Props) {
 
       {/* Anclaje viral discreto: el canal */}
       <a
-        href={canalConSeguimiento('compartir')}
+        href={canalConSeguimiento()}
         target="_blank"
         rel="noopener noreferrer"
         className="ml-auto font-mono text-[12px] text-tinta-mute hover:text-verde transition-colors"

@@ -1,4 +1,5 @@
 import { canalConSeguimiento, lmsConSeguimiento } from '../marca/enlaces.ts';
+import { evento } from '../captacion/analitica.ts';
 import IconoWhatsApp from './IconoWhatsApp';
 
 /**
@@ -28,9 +29,10 @@ export function CanalWhatsApp({
   if (variante === 'linea') {
     return (
       <a
-        href={canalConSeguimiento('canal-linea')}
+        href={canalConSeguimiento()}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => evento('canal_whatsapp_click', { punto: 'linea', contexto })}
         className="group flex items-center justify-between gap-4 rounded-lg border border-verde/25 bg-verde/[0.05] px-5 py-4 hover:border-verde/50 transition-colors duration-200 ease-editorial"
       >
         <span className="flex items-center gap-3">
@@ -61,9 +63,10 @@ export function CanalWhatsApp({
         Sin spam — solo predicciones.
       </p>
       <a
-        href={canalConSeguimiento('canal-banda')}
+        href={canalConSeguimiento()}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => evento('canal_whatsapp_click', { punto: 'banda', contexto })}
         className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-md bg-verde text-tinta-fondo font-semibold text-[15px] hover:bg-verde-hover transition-colors"
       >
         Unirme al canal <span aria-hidden>→</span>
@@ -100,6 +103,7 @@ export function PuenteMetodo({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => evento('lms_click', { punto: 'linea', contenido })}
         className="group flex items-center justify-between gap-4 rounded-lg border border-tinta-lineaFuerte bg-tinta-elevado px-5 py-4 hover:border-cyan/40 transition-colors duration-200 ease-editorial"
       >
         <span className="text-[15px] text-tinta-cuerpo">
@@ -127,6 +131,7 @@ export function PuenteMetodo({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => evento('lms_click', { punto: 'banda', contenido })}
         className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-md border border-cyan/40 text-cyan font-semibold text-[15px] hover:bg-cyan/10 transition-colors"
       >
         Conocer la plataforma <span aria-hidden>→</span>

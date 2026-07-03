@@ -129,7 +129,7 @@ function ModalCaptura() {
 
             <div className="mt-6 flex flex-col gap-3">
               <a
-                href={canalConSeguimiento('modal')}
+                href={canalConSeguimiento()}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
