@@ -29,7 +29,7 @@ export function CanalWhatsApp({
   if (variante === 'linea') {
     return (
       <a
-        href={canalConSeguimiento('canal-linea')}
+        href={canalConSeguimiento()}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => evento('canal_whatsapp_click', { punto: 'linea', contexto })}
@@ -63,7 +63,7 @@ export function CanalWhatsApp({
         Sin spam — solo predicciones.
       </p>
       <a
-        href={canalConSeguimiento('canal-banda')}
+        href={canalConSeguimiento()}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => evento('canal_whatsapp_click', { punto: 'banda', contexto })}

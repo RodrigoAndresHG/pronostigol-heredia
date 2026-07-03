@@ -43,7 +43,7 @@ function BarraCaptura() {
       <div className="fixed bottom-0 inset-x-0 z-40 h-14 bg-tinta-elevado/95 backdrop-blur-md border-t border-tinta-linea">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-8 flex items-center gap-3">
           <a
-            href={canalConSeguimiento('barra')}
+            href={canalConSeguimiento()}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => evento('captura_barra_click')}

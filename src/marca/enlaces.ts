@@ -5,12 +5,22 @@
  * una URL, la cambias una sola vez en este archivo.
  */
 
-/** Canal de WhatsApp (broadcast) donde publicas predicciones. */
+/** Dominio del LMS / plataforma de la metodología HeredIA. */
+export const LMS_URL = 'https://builder.rodriheredia.com';
+
+/**
+ * Canal de WhatsApp (broadcast) donde publicas predicciones. Destino final;
+ * los CTAs NO enlazan aquí directo sino vía el redirect del LMS (abajo).
+ */
 export const WHATSAPP_CANAL =
   'https://whatsapp.com/channel/0029VbD3AGkLikg5aJbgRq0l';
 
-/** Dominio del LMS / plataforma de la metodología HeredIA. */
-export const LMS_URL = 'https://builder.rodriheredia.com';
+/**
+ * Redirect interno del LMS que REGISTRA el click a WhatsApp (tabla
+ * link_click_events, por `src`) y luego reenvía al canal. WhatsApp no acepta
+ * UTMs, así que este redirect es la forma de atribuir el click server-side.
+ */
+export const LMS_WHATSAPP_REDIRECT = `${LMS_URL}/go/whatsapp`;
 
 /**
  * Registro del CURSO GRATIS (captura de email). El tráfico del Mundial aterriza
@@ -28,12 +38,15 @@ export function lmsConSeguimiento(contenido: string): string {
 }
 
 /**
- * Igual que `lmsConSeguimiento` pero para el Canal de WhatsApp. Así, en tus
- * analytics, ves desde qué punto de la app (barra, modal, card, footer…)
- * vino cada suscripción al canal.
+ * CTA al Canal de WhatsApp: pasa por el redirect del LMS (/go/whatsapp?src=…)
+ * para que el click quede REGISTRADO en tu BD (link_click_events) y luego
+ * reenvíe al canal. El punto exacto del click (barra, modal, banda…) se mide
+ * aparte con el evento de analítica del cliente.
  */
-export function canalConSeguimiento(contenido: string): string {
-  return conUtm(WHATSAPP_CANAL, contenido);
+export function canalConSeguimiento(): string {
+  const u = new URL(LMS_WHATSAPP_REDIRECT);
+  u.searchParams.set('src', 'pronostigol');
+  return u.toString();
 }
 
 /** Añade los UTMs estándar de la campaña (y params extra) a una URL. */
