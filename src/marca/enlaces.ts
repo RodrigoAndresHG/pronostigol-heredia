@@ -62,7 +62,7 @@ function conUtm(
     for (const [k, v] of Object.entries(extra ?? {})) u.searchParams.set(k, v);
     u.searchParams.set('utm_source', 'pronostigol');
     u.searchParams.set('utm_medium', 'app');
-    u.searchParams.set('utm_campaign', 'mundial');
+    u.searchParams.set('utm_campaign', 'mundial2026');
     u.searchParams.set('utm_content', contenido);
     return u.toString();
   } catch {
