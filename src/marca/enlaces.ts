@@ -9,21 +9,22 @@
 export const WHATSAPP_CANAL =
   'https://whatsapp.com/channel/0029VbD3AGkLikg5aJbgRq0l';
 
-/**
- * LMS / plataforma de la metodología HeredIA.
- * ⚠️ CONFIRMA O AJUSTA esta URL — la puse desde tu dominio conocido.
- */
+/** Dominio del LMS / plataforma de la metodología HeredIA. */
 export const LMS_URL = 'https://builder.rodriheredia.com';
 
 /**
- * Devuelve la URL del LMS con parámetros UTM, para que en tus analytics
- * puedas ver QUÉ página de PronostiGol te manda más estudiantes.
- *
- * `contenido` identifica el punto exacto del que vino el clic
- * (ej. 'historial', 'inicio-final', 'footer'). Así sabes qué convierte.
+ * Registro del CURSO GRATIS (captura de email). El tráfico del Mundial aterriza
+ * AQUÍ, no en la home genérica del LMS. `intent=explore` = camino gratuito.
+ */
+export const LMS_REGISTRO_URL = `${LMS_URL}/registro`;
+
+/**
+ * URL del registro del curso gratis con UTMs, para atribuir el tráfico de
+ * PronostiGol en el LMS. `contenido` identifica el punto exacto del que vino el
+ * clic (ej. 'inicio', 'historial', 'modal'). El LMS lo guarda en /registro.
  */
 export function lmsConSeguimiento(contenido: string): string {
-  return conUtm(LMS_URL, contenido);
+  return conUtm(LMS_REGISTRO_URL, contenido, { intent: 'explore' });
 }
 
 /**
@@ -35,13 +36,20 @@ export function canalConSeguimiento(contenido: string): string {
   return conUtm(WHATSAPP_CANAL, contenido);
 }
 
-/** Añade los UTMs estándar de la campaña a una URL. */
-function conUtm(base: string, contenido: string): string {
+/** Añade los UTMs estándar de la campaña (y params extra) a una URL. */
+function conUtm(
+  base: string,
+  contenido: string,
+  extra?: Record<string, string>
+): string {
   try {
     const u = new URL(base);
+    // Params propios (p. ej. intent) antes que los UTMs, para que la URL quede
+    // como .../registro?intent=explore&utm_source=pronostigol&...
+    for (const [k, v] of Object.entries(extra ?? {})) u.searchParams.set(k, v);
     u.searchParams.set('utm_source', 'pronostigol');
     u.searchParams.set('utm_medium', 'app');
-    u.searchParams.set('utm_campaign', 'mundial2026');
+    u.searchParams.set('utm_campaign', 'mundial');
     u.searchParams.set('utm_content', contenido);
     return u.toString();
   } catch {
