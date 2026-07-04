@@ -52,6 +52,8 @@ const FILTROS: Record<string, (id: string) => boolean> = {
   md1: (id) => id.includes('-MD1-'),
   md2: (id) => id.includes('-MD2-'),
   md3: (id) => id.includes('-MD3-'),
+  r32: (id) => id.startsWith('R32-'),
+  r16: (id) => id.startsWith('R16-'),
   todos: () => true,
 };
 

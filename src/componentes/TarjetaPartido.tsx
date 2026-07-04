@@ -110,9 +110,15 @@ function TarjetaPartido({ partido, mostrarFecha = false, resultado }: Props) {
           <p className="font-mono text-[11px] text-tinta-mute uppercase tracking-wide">
             {partido.grupo
               ? `Grupo ${partido.grupo}`
-              : partido.fase === 'r32'
-                ? 'Ronda de 32'
-                : partido.fase}
+              : (
+                  {
+                    r32: 'Ronda de 32',
+                    octavos: 'Octavos',
+                    cuartos: 'Cuartos',
+                    semis: 'Semifinal',
+                    final: 'Final',
+                  } as Record<string, string>
+                )[partido.fase] ?? partido.fase}
           </p>
           <p className="font-mono text-[11px] text-tinta-mute mt-0.5">
             {CODIGO_PAIS[partido.paisAnfitrion]}
