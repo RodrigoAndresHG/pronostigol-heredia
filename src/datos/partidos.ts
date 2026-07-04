@@ -208,7 +208,9 @@ function r16(
     paisAnfitrion,
     equipoLocalId: local,
     equipoVisitanteId: visitante,
-    fase: 'r16' satisfies FasePartido,
+    // Nota: la taxonomía del BRACKET (eliminatorias) llama 'r16' a los octavos,
+    // pero Partido.fase usa 'octavos'. El id 'R16-<n>' es lo que enlaza ambos.
+    fase: 'octavos' satisfies FasePartido,
     estado: 'programado',
   };
 }
