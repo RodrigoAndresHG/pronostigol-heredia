@@ -175,6 +175,44 @@ function r32(
   };
 }
 
+/**
+ * OCTAVOS DE FINAL (M89–M96) — equipos resueltos al cerrar la Ronda de 32.
+ * Números de partido según nuestro árbol de avance (AVANCE en eliminatorias):
+ * el local es el ganador del cruce `localDe`, el visitante el de `visitanteDe`.
+ * Fecha/hora/sede del calendario oficial FIFA (4–7 jul), convertidas a UTC.
+ * Id = `R16-<nº>`. Cargarlos habilita calendario, hero y predicciones IA.
+ */
+const FIXTURES_R16: Partido[] = [
+  r16(90, '2026-07-04T17:00:00Z', 'CAN', 'MAR', 'NRG Stadium, Houston',          'Estados Unidos'),
+  r16(89, '2026-07-04T21:00:00Z', 'PAR', 'FRA', 'Lincoln Financial, Filadelfia', 'Estados Unidos'),
+  r16(91, '2026-07-05T20:00:00Z', 'BRA', 'NOR', 'MetLife Stadium, Nueva York',   'Estados Unidos'),
+  r16(92, '2026-07-06T00:00:00Z', 'MEX', 'ENG', 'Estadio Azteca, CDMX',          'México'),
+  r16(93, '2026-07-06T19:00:00Z', 'POR', 'ESP', 'AT&T Stadium, Dallas',          'Estados Unidos'),
+  r16(94, '2026-07-07T00:00:00Z', 'USA', 'BEL', 'Lumen Field, Seattle',          'Estados Unidos'),
+  r16(95, '2026-07-07T16:00:00Z', 'ARG', 'EGY', 'Mercedes-Benz, Atlanta',        'Estados Unidos'),
+  r16(96, '2026-07-07T20:00:00Z', 'SUI', 'COL', 'BC Place, Vancouver',           'Canadá'),
+];
+
+function r16(
+  numero: number,
+  fechaISO: string,
+  local: string,
+  visitante: string,
+  sede: string,
+  paisAnfitrion: Partido['paisAnfitrion']
+): Partido {
+  return {
+    id: `R16-${numero}`,
+    fechaISO,
+    sede,
+    paisAnfitrion,
+    equipoLocalId: local,
+    equipoVisitanteId: visitante,
+    fase: 'r16' satisfies FasePartido,
+    estado: 'programado',
+  };
+}
+
 /** Calendario completo (fase de grupos + Ronda de 32), ordenado por kickoff. */
 export const PARTIDOS: Partido[] = [
   ...FIXTURES.map((fixture): Partido => ({
@@ -189,6 +227,7 @@ export const PARTIDOS: Partido[] = [
     estado: 'programado',
   })),
   ...FIXTURES_R32,
+  ...FIXTURES_R16,
 ].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
 
 /** Índice por ID para acceso O(1). */

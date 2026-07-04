@@ -28,6 +28,14 @@ const CHIP: Record<string, string> = {
 };
 const NUM_RONDA: Record<string, number> = { r32: 32, r16: 16, cuartos: 8, semis: 4, final: 2 };
 
+/** Prefijo de id de fixture por fase (las que tienen fixtures cargados). */
+const PREFIJO_ID: Record<string, string> = { r32: 'R32', r16: 'R16' };
+/** Id del partido de un cruce (para fecha, link y consenso), o null si su fase aún no tiene fixtures. */
+function idCruce(fase: string, numero: number): string | null {
+  const p = PREFIJO_ID[fase];
+  return p ? `${p}-${numero}` : null;
+}
+
 function LlaveCompacta() {
   const [llave, setLlave] = useState<Llave | null>(null);
   const [estado, setEstado] = useState<'cargando' | 'ok' | 'error'>('cargando');
@@ -53,16 +61,16 @@ function LlaveCompacta() {
   }, []);
 
   const ronda = llave?.rondas.find((r) => r.fase === faseSel);
-  // En R32 ordenamos por fecha (cronológico, lo más útil en el landing); en
-  // rondas posteriores aún no hay fixtures, se deja el orden estructural.
-  const cruces =
-    ronda && faseSel === 'r32'
-      ? [...ronda.cruces].sort((a, b) =>
-          (partidoPorId(`R32-${a.numero}`)?.fechaISO ?? '').localeCompare(
-            partidoPorId(`R32-${b.numero}`)?.fechaISO ?? ''
-          )
-        )
-      : (ronda?.cruces ?? []);
+  // Ordenamos por fecha (cronológico, lo más útil en el landing) las rondas que
+  // ya tienen fixtures cargados (R32, Octavos). En rondas sin fixtures, el
+  // fechaISO es '' para todos → orden estructural del bracket, estable.
+  const fechaDe = (numero: number) =>
+    partidoPorId(idCruce(faseSel, numero) ?? '')?.fechaISO ?? '';
+  const cruces = ronda
+    ? [...ronda.cruces].sort((a, b) =>
+        fechaDe(a.numero).localeCompare(fechaDe(b.numero))
+      )
+    : [];
 
   return (
     <section>
@@ -128,7 +136,7 @@ function LlaveCompacta() {
               key={c.numero}
               cruce={c}
               fase={faseSel}
-              consenso={consensos.get(`R32-${c.numero}`)}
+              consenso={consensos.get(idCruce(faseSel, c.numero) ?? '')}
             />
           ))}
         </div>
@@ -155,9 +163,8 @@ function FilaCruce({
   fase: string;
   consenso?: ConsensoPartido;
 }) {
-  const esR32 = fase === 'r32';
-  const idPartido = `R32-${cruce.numero}`;
-  const partido = esR32 ? partidoPorId(idPartido) : undefined;
+  const idPartido = idCruce(fase, cruce.numero);
+  const partido = idPartido ? partidoPorId(idPartido) : undefined;
   const ecuador =
     cruce.local.equipoId === 'ECU' || cruce.visitante.equipoId === 'ECU';
   const fin = cruce.resultado; // presente solo si ya se jugó
@@ -228,7 +235,7 @@ function FilaCruce({
         />
       </div>
 
-      {esR32 &&
+      {partido &&
         (fin ? (
           <div className="mt-2.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wide">
             {aciertoIA === null ? (
