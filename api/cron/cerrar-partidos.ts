@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { obtenerResultadosParaIngerir } from '../_lib/openfootball.js';
-import { guardarResultado } from '../_lib/resultados.js';
+import { guardarResultado, leerTodosLosResultados } from '../_lib/resultados.js';
 import { supabaseConfigurado } from '../_lib/almacen.js';
 
 /**
@@ -9,8 +9,13 @@ import { supabaseConfigurado } from '../_lib/almacen.js';
  * de Calibración, el Termómetro y la Autopsia (que calculan el track-record
  * sobre predicción + resultado).
  *
- * Fuente: openfootball/worldcup.json (datos abiertos, sin API key). El
- * upsert es idempotente, así que correrlo de más no duplica ni rompe.
+ * Fuente: openfootball/worldcup.json (datos abiertos, sin API key).
+ *
+ * SOLO-RELLENO: no pisa resultados ya registrados. Clave en eliminatoria,
+ * donde openfootball `score.ft` trae el marcador de los 90' (el del alargue
+ * va en `score.et`, que no leemos): un registro manual con el marcador FINAL
+ * tras el alargue (p. ej. BEL 3-2 SEN) NO debe ser clobbereado por el 2-2 de
+ * regulación. El registro manual (script) sí puede corregir (hace upsert).
  *
  * Auth: igual que generar-predicciones — Vercel manda Bearer <CRON_SECRET>.
  */
@@ -35,10 +40,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const aIngerir = await obtenerResultadosParaIngerir();
+    // Solo-relleno: no pisar los que ya tienen resultado (manual o previo).
+    const yaRegistrados = new Set(
+      (await leerTodosLosResultados()).map((r) => r.partidoId)
+    );
 
     const guardados: string[] = [];
+    const saltados: string[] = [];
     const fallidos: { partidoId: string; error: string }[] = [];
     for (const r of aIngerir) {
+      if (yaRegistrados.has(r.partidoId)) {
+        saltados.push(r.partidoId);
+        continue;
+      }
       try {
         await guardarResultado(r.partidoId, r.golesLocal, r.golesVisitante);
         guardados.push(r.partidoId);
@@ -55,6 +69,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       jugadosDetectados: aIngerir.length,
       guardados: guardados.length,
       idsGuardados: guardados,
+      saltados: saltados.length,
+      idsSaltados: saltados,
       fallidos,
     });
   } catch (err) {
