@@ -151,59 +151,68 @@ export function construirLlave(resultados: ResultadoMin[]): Llave {
   // terceros (Anexo C). Antes de eso, derivamos por slot desde las posiciones
   // (llenado en vivo: 1º/2º provisional→confirmado, terceros como etiqueta).
   const todosLosGruposCerrados = LETRAS_GRUPOS.every(completo);
+
+  // Prefijo del id de fixture por fase (las rondas con fixtures cargados). Al
+  // cargar cuartos/semis/final basta añadirlos aquí para que sus resultados se
+  // adjunten y sus ganadores propaguen igual que R32→octavos.
+  const PREFIJO_FIXTURE: Record<string, string> = { r32: 'R32', r16: 'R16' };
+  // Quién avanza de cada cruce ya resuelto → alimenta la ronda siguiente.
+  const ganadorDe = new Map<number, string>();
+
+  // Adjunta el marcador final a un cruce si su partido ya se jugó (según fase).
+  const adjuntarResultado = (cruce: CruceResuelto, fase: string) => {
+    const prefijo = PREFIJO_FIXTURE[fase];
+    if (!prefijo) return;
+    const r = resPorId.get(`${prefijo}-${cruce.numero}`);
+    if (!r) return;
+    const ganador = ganadorDeGoles(r.golesLocal, r.golesVisitante);
+    cruce.resultado = {
+      golesLocal: r.golesLocal,
+      golesVisitante: r.golesVisitante,
+      ganador,
+      // Empate resuelto por penales: el ganador anotado a mano (ver datos).
+      ...(ganador === 'empate' && GANADORES_PENALES[cruce.numero]
+        ? { ganadorPenales: GANADORES_PENALES[cruce.numero] }
+        : {}),
+    };
+  };
+
+  // Acumula los ganadores (por goles, o por penales si hubo empate) de un
+  // conjunto de cruces en `ganadorDe`, para propagarlos a la ronda siguiente.
+  const acumularGanadores = (cruces: CruceResuelto[]) => {
+    for (const c of cruces) {
+      if (!c.resultado) continue;
+      const { ganador, ganadorPenales } = c.resultado;
+      if (ganador !== 'empate') {
+        const id = ganador === 'local' ? c.local.equipoId : c.visitante.equipoId;
+        if (id) ganadorDe.set(c.numero, id);
+      } else if (ganadorPenales) {
+        ganadorDe.set(c.numero, ganadorPenales);
+      }
+    }
+  };
+
   const cruces32: CruceResuelto[] = RONDA_32.map((c) => {
     const fixture = todosLosGruposCerrados ? partidoPorId(`R32-${c.numero}`) : undefined;
-    const base: CruceResuelto =
-      fixture && fixture.fase === 'r32'
-        ? {
-            numero: c.numero,
-            local: { etiqueta: c.local.etiqueta, equipoId: fixture.equipoLocalId, confirmado: true },
-            visitante: {
-              etiqueta: c.visitante.etiqueta,
-              equipoId: fixture.equipoVisitanteId,
-              confirmado: true,
-            },
-          }
-        : {
-            numero: c.numero,
-            local: ocupante(c.local),
-            visitante: ocupante(c.visitante),
-          };
-    // Si el partido ya se jugó, adjuntamos su marcador final.
-    const r = resPorId.get(`R32-${c.numero}`);
-    if (r) {
-      const ganador = ganadorDeGoles(r.golesLocal, r.golesVisitante);
-      base.resultado = {
-        golesLocal: r.golesLocal,
-        golesVisitante: r.golesVisitante,
-        ganador,
-        // Empate resuelto por penales: el ganador anotado a mano (ver datos).
-        ...(ganador === 'empate' && GANADORES_PENALES[c.numero]
-          ? { ganadorPenales: GANADORES_PENALES[c.numero] }
-          : {}),
-      };
-    }
-    return base;
+    return fixture && fixture.fase === 'r32'
+      ? {
+          numero: c.numero,
+          local: { etiqueta: c.local.etiqueta, equipoId: fixture.equipoLocalId, confirmado: true },
+          visitante: {
+            etiqueta: c.visitante.etiqueta,
+            equipoId: fixture.equipoVisitanteId,
+            confirmado: true,
+          },
+        }
+      : {
+          numero: c.numero,
+          local: ocupante(c.local),
+          visitante: ocupante(c.visitante),
+        };
   });
+  cruces32.forEach((c) => adjuntarResultado(c, 'r32'));
+  acumularGanadores(cruces32);
 
-  // Quién avanza: el ganador de cada cruce ya resuelto. Si fue empate en goles,
-  // avanza el ganador por penales (si está registrado). Hoy solo la R32 tiene
-  // resultados; al cargar fixtures de rondas posteriores este mapa los cubrirá.
-  const ganadorDe = new Map<number, string>();
-  for (const c of cruces32) {
-    if (!c.resultado) continue;
-    const { ganador, ganadorPenales } = c.resultado;
-    if (ganador !== 'empate') {
-      const idGanador = ganador === 'local' ? c.local.equipoId : c.visitante.equipoId;
-      if (idGanador) ganadorDe.set(c.numero, idGanador);
-    } else if (ganadorPenales) {
-      ganadorDe.set(c.numero, ganadorPenales);
-    }
-  }
-
-  // Árbol completo en columnas para dibujar la llave. La R32 va resuelta y en
-  // orden "planar"; las rondas siguientes muestran al ganador pendiente de cada
-  // cruce previo ("Gan. 73") — se irán resolviendo en una fase posterior.
   const porNumero = new Map(cruces32.map((c) => [c.numero, c]));
   // Slot de una ronda posterior: si el cruce que lo alimenta ya tiene ganador,
   // se ubica al equipo; si no, se muestra "Gan. N" a la espera del resultado.
@@ -213,24 +222,25 @@ export function construirLlave(resultados: ResultadoMin[]): Llave {
       ? { etiqueta: `Gan. ${n}`, equipoId: id, confirmado: true }
       : { etiqueta: `Gan. ${n}`, confirmado: false };
   };
-  const rondas: RondaLlave[] = COLUMNAS_LLAVE.map(({ fase, etiqueta }) => {
+
+  // Árbol completo en columnas. Se procesa EN ORDEN (r32 → octavos → …) para que
+  // el ganador de cada ronda alimente la siguiente: se adjunta el resultado de
+  // cada cruce y se acumulan sus ganadores antes de construir la ronda que sigue.
+  const rondas: RondaLlave[] = [];
+  for (const { fase, etiqueta } of COLUMNAS_LLAVE) {
     if (fase === 'r32') {
-      return {
-        fase,
-        etiqueta,
-        cruces: ORDEN_R32.map((n) => porNumero.get(n)!),
-      };
+      rondas.push({ fase, etiqueta, cruces: ORDEN_R32.map((n) => porNumero.get(n)!) });
+      continue;
     }
-    return {
-      fase,
-      etiqueta,
-      cruces: AVANCE.filter((a) => a.fase === fase).map((a) => ({
-        numero: a.numero,
-        local: slotAvance(a.localDe),
-        visitante: slotAvance(a.visitanteDe),
-      })),
-    };
-  });
+    const cruces = AVANCE.filter((a) => a.fase === fase).map((a) => ({
+      numero: a.numero,
+      local: slotAvance(a.localDe),
+      visitante: slotAvance(a.visitanteDe),
+    }));
+    cruces.forEach((c) => adjuntarResultado(c, fase));
+    acumularGanadores(cruces); // sus ganadores alimentan la ronda siguiente
+    rondas.push({ fase, etiqueta, cruces });
+  }
 
   // Carrera por los mejores terceros: el 3.º de cada grupo, rankeado global.
   const terceros: TerceroFila[] = LETRAS_GRUPOS.map((l) => {

@@ -175,6 +175,29 @@ test('R32 sin jugar: el cruce no tiene resultado y el octavo queda pendiente', (
   assert.equal(cruceEn(llave, 'r16', 90).local.equipoId, undefined);
 });
 
+test('Octavo jugado: el cruce lleva su marcador y el ganador avanza a cuartos', () => {
+  // Cadena completa R32 → octavos → cuartos: primero resolvemos los dos R32
+  // que alimentan M90 (CAN vs MAR), luego jugamos el octavo.
+  const llave = construirLlave([
+    ...TODOS_LOS_GRUPOS,
+    res('R32-73', 0, 1), // CAN vence a RSA → CAN al local de M90 (localDe 73)
+    res('R32-75', 1, 2), // MAR vence a NED → MAR al visitante de M90 (visitanteDe 75)
+    res('R16-90', 0, 3), // CAN 0–3 MAR: gana el visitante (Marruecos)
+  ]);
+  const m90 = cruceEn(llave, 'r16', 90);
+  assert.deepEqual(
+    [m90.resultado?.golesLocal, m90.resultado?.golesVisitante, m90.resultado?.ganador],
+    [0, 3, 'visitante']
+  );
+  // M90 alimenta el visitante del cuarto M97 (AVANCE: visitanteDe 90) → Marruecos.
+  const m97 = cruceEn(llave, 'cuartos', 97);
+  assert.equal(m97.visitante.equipoId, 'MAR');
+  assert.equal(m97.visitante.confirmado, true);
+  // El otro lado de M97 (ganador del octavo M89, no jugado) sigue pendiente.
+  assert.equal(m97.local.equipoId, undefined);
+  assert.equal(m97.local.etiqueta, 'Gan. 89');
+});
+
 test('calcularPosiciones IGNORA resultados de R32 (no contamina la tabla de grupos)', () => {
   const soloGrupos = calcularPosiciones(GRUPO_A_COMPLETO);
   // MEX (Grupo A) juega también en R32-79; ese resultado NO debe sumar al grupo.
