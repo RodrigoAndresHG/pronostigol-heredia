@@ -270,3 +270,20 @@ export function construirLlave(resultados: ResultadoMin[]): Llave {
 
   return { rondas, terceros, gruposCompletos };
 }
+
+// Orden de avance de las rondas eliminatorias, de la más ancha a la final.
+const ORDEN_FASES_LLAVE = ['r32', 'r16', 'cuartos', 'semis', 'final'] as const;
+
+/**
+ * Ronda "en curso" en la que conviene abrir la llave: la primera (r32 → … →
+ * final) que todavía tiene algún cruce sin jugar. Así el landing enfoca solo
+ * la ronda viva (hoy octavos; al cerrarse, cuartos) sin fijar nada a mano. Si
+ * todo está jugado, devuelve la final.
+ */
+export function fasePorDefecto(llave: Llave): string {
+  for (const fase of ORDEN_FASES_LLAVE) {
+    const ronda = llave.rondas.find((r) => r.fase === fase);
+    if (ronda && ronda.cruces.some((c) => !c.resultado)) return fase;
+  }
+  return 'final';
+}

@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { construirLlave } from '../src/lib/eliminatorias.js';
+import { construirLlave, fasePorDefecto } from '../src/lib/eliminatorias.js';
 import { calcularPosiciones } from '../src/lib/posiciones.js';
 import { partidoPorId, PARTIDOS } from '../src/datos/partidos.js';
 import { RONDA_32, ORDEN_R32 } from '../src/datos/eliminatorias.js';
@@ -196,6 +196,17 @@ test('Octavo jugado: el cruce lleva su marcador y el ganador avanza a cuartos', 
   // El otro lado de M97 (ganador del octavo M89, no jugado) sigue pendiente.
   assert.equal(m97.local.equipoId, undefined);
   assert.equal(m97.local.etiqueta, 'Gan. 89');
+});
+
+test('fasePorDefecto: sin R32 jugada, la ronda en curso es la R32', () => {
+  assert.equal(fasePorDefecto(construirLlave(TODOS_LOS_GRUPOS)), 'r32');
+});
+
+test('fasePorDefecto: R32 completa → enfoca octavos (la ronda en curso)', () => {
+  // Los 16 cruces de R32 jugados (gana el local) → r32 sin pendientes.
+  const r32Jugada = RONDA_32.map((c) => res(`R32-${c.numero}`, 1, 0));
+  const llave = construirLlave([...TODOS_LOS_GRUPOS, ...r32Jugada]);
+  assert.equal(fasePorDefecto(llave), 'r16');
 });
 
 test('calcularPosiciones IGNORA resultados de R32 (no contamina la tabla de grupos)', () => {
