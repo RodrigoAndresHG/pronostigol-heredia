@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Llave, CruceResuelto, OcupanteSlot } from '../lib/eliminatorias';
+import { fasePorDefecto } from '../lib/eliminatorias';
 import type { ConsensoPartido } from '../../api/predicciones.ts';
 import { equipoPorId } from '../datos/equipos.js';
 import { partidoPorId } from '../datos/partidos.js';
@@ -39,6 +40,9 @@ function idCruce(fase: string, numero: number): string | null {
 function LlaveCompacta() {
   const [llave, setLlave] = useState<Llave | null>(null);
   const [estado, setEstado] = useState<'cargando' | 'ok' | 'error'>('cargando');
+  // Arranca en r32 y, al cargar la llave, salta a la ronda en curso (octavos
+  // hoy; cuartos cuando se cierren). Los chips de ronda solo aparecen tras la
+  // carga, así que esto nunca pisa una elección del usuario.
   const [faseSel, setFaseSel] = useState<string>('r32');
   const consensos = usePredicciones();
 
@@ -49,6 +53,7 @@ function LlaveCompacta() {
       .then((d: { llave: Llave }) => {
         if (!cancelado) {
           setLlave(d.llave);
+          setFaseSel(fasePorDefecto(d.llave));
           setEstado('ok');
         }
       })
