@@ -198,6 +198,24 @@ test('Octavo jugado: el cruce lleva su marcador y el ganador avanza a cuartos', 
   assert.equal(m97.local.etiqueta, 'Gan. 89');
 });
 
+test('Octavo definido por PENALES propaga al ganador (SUI) a cuartos M100', () => {
+  // Resolvemos los R32 que alimentan M96 (SUI vs COL) y jugamos el octavo 0-0;
+  // GANADORES_PENALES[96]='SUI' define la tanda → Suiza avanza a M100.
+  const llave = construirLlave([
+    ...TODOS_LOS_GRUPOS,
+    res('R32-85', 1, 0), // SUI vence a ALG → SUI al local de M96 (localDe 85)
+    res('R32-87', 1, 0), // COL vence a GHA → COL al visitante de M96 (visitanteDe 87)
+    res('R16-96', 0, 0), // SUI 0-0 COL; se define por penales
+  ]);
+  const m96 = cruceEn(llave, 'r16', 96);
+  assert.equal(m96.resultado?.ganador, 'empate');
+  assert.equal(m96.resultado?.ganadorPenales, 'SUI');
+  // M100 visitante viene del ganador de M96 (AVANCE: visitanteDe 96) → Suiza.
+  const m100 = cruceEn(llave, 'cuartos', 100);
+  assert.equal(m100.visitante.equipoId, 'SUI');
+  assert.equal(m100.visitante.confirmado, true);
+});
+
 test('fasePorDefecto: sin R32 jugada, la ronda en curso es la R32', () => {
   assert.equal(fasePorDefecto(construirLlave(TODOS_LOS_GRUPOS)), 'r32');
 });
