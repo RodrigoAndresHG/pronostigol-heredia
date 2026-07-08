@@ -122,6 +122,19 @@ test('los 16 fixtures de la Ronda de 32 están resueltos con los equipos correct
   }
 });
 
+test('los 4 fixtures de Cuartos (QF-97..100) existen con equipos y fase correctos', () => {
+  const esperado: Record<number, [string, string]> = {
+    97: ['FRA', 'MAR'], 98: ['ESP', 'BEL'], 99: ['NOR', 'ENG'], 100: ['ARG', 'SUI'],
+  };
+  for (const [numero, [local, visitante]] of Object.entries(esperado)) {
+    const p = partidoPorId(`QF-${numero}`);
+    assert.ok(p, `falta el fixture QF-${numero}`);
+    assert.equal(p!.fase, 'cuartos');
+    assert.equal(p!.equipoLocalId, local, `QF-${numero} local`);
+    assert.equal(p!.equipoVisitanteId, visitante, `QF-${numero} visitante`);
+  }
+});
+
 // ─── Marcador del cruce + propagación del ganador a la ronda siguiente ──
 // Cierra los 12 grupos (cualquier marcador) para que la R32 use sus fixtures
 // reales; luego inyecta el resultado de un cruce y verifica el avance.
