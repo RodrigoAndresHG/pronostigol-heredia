@@ -215,6 +215,37 @@ function r16(
   };
 }
 
+// ─── Cuartos de final (M97–M100) ──────────────────────────────────────
+// Equipos resueltos por propagación del bracket tras cerrar los octavos.
+// Fecha/hora UTC/sede verificadas contra FIFA + medios oficiales. La `sede`
+// debe coincidir EXACTO con una clave de ESTADIOS (para la foto del hero).
+const FIXTURES_CUARTOS: Partido[] = [
+  cuartos(97,  '2026-07-09T20:00:00Z', 'FRA', 'MAR', 'Gillette Stadium, Boston',  'Estados Unidos'),
+  cuartos(98,  '2026-07-10T19:00:00Z', 'ESP', 'BEL', 'SoFi Stadium, Los Ángeles', 'Estados Unidos'),
+  cuartos(99,  '2026-07-11T21:00:00Z', 'NOR', 'ENG', 'Hard Rock Stadium, Miami',  'Estados Unidos'),
+  cuartos(100, '2026-07-12T01:00:00Z', 'ARG', 'SUI', 'Arrowhead, Kansas City',    'Estados Unidos'),
+];
+
+function cuartos(
+  numero: number,
+  fechaISO: string,
+  local: string,
+  visitante: string,
+  sede: string,
+  paisAnfitrion: Partido['paisAnfitrion']
+): Partido {
+  return {
+    id: `QF-${numero}`,
+    fechaISO,
+    sede,
+    paisAnfitrion,
+    equipoLocalId: local,
+    equipoVisitanteId: visitante,
+    fase: 'cuartos' satisfies FasePartido,
+    estado: 'programado',
+  };
+}
+
 /** Calendario completo (fase de grupos + Ronda de 32), ordenado por kickoff. */
 export const PARTIDOS: Partido[] = [
   ...FIXTURES.map((fixture): Partido => ({
@@ -230,6 +261,7 @@ export const PARTIDOS: Partido[] = [
   })),
   ...FIXTURES_R32,
   ...FIXTURES_R16,
+  ...FIXTURES_CUARTOS,
 ].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
 
 /** Índice por ID para acceso O(1). */

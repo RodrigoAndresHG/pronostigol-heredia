@@ -122,6 +122,19 @@ test('los 16 fixtures de la Ronda de 32 están resueltos con los equipos correct
   }
 });
 
+test('los 4 fixtures de Cuartos (QF-97..100) existen con equipos y fase correctos', () => {
+  const esperado: Record<number, [string, string]> = {
+    97: ['FRA', 'MAR'], 98: ['ESP', 'BEL'], 99: ['NOR', 'ENG'], 100: ['ARG', 'SUI'],
+  };
+  for (const [numero, [local, visitante]] of Object.entries(esperado)) {
+    const p = partidoPorId(`QF-${numero}`);
+    assert.ok(p, `falta el fixture QF-${numero}`);
+    assert.equal(p!.fase, 'cuartos');
+    assert.equal(p!.equipoLocalId, local, `QF-${numero} local`);
+    assert.equal(p!.equipoVisitanteId, visitante, `QF-${numero} visitante`);
+  }
+});
+
 // ─── Marcador del cruce + propagación del ganador a la ronda siguiente ──
 // Cierra los 12 grupos (cualquier marcador) para que la R32 use sus fixtures
 // reales; luego inyecta el resultado de un cruce y verifica el avance.
@@ -196,6 +209,24 @@ test('Octavo jugado: el cruce lleva su marcador y el ganador avanza a cuartos', 
   // El otro lado de M97 (ganador del octavo M89, no jugado) sigue pendiente.
   assert.equal(m97.local.equipoId, undefined);
   assert.equal(m97.local.etiqueta, 'Gan. 89');
+});
+
+test('Octavo definido por PENALES propaga al ganador (SUI) a cuartos M100', () => {
+  // Resolvemos los R32 que alimentan M96 (SUI vs COL) y jugamos el octavo 0-0;
+  // GANADORES_PENALES[96]='SUI' define la tanda → Suiza avanza a M100.
+  const llave = construirLlave([
+    ...TODOS_LOS_GRUPOS,
+    res('R32-85', 1, 0), // SUI vence a ALG → SUI al local de M96 (localDe 85)
+    res('R32-87', 1, 0), // COL vence a GHA → COL al visitante de M96 (visitanteDe 87)
+    res('R16-96', 0, 0), // SUI 0-0 COL; se define por penales
+  ]);
+  const m96 = cruceEn(llave, 'r16', 96);
+  assert.equal(m96.resultado?.ganador, 'empate');
+  assert.equal(m96.resultado?.ganadorPenales, 'SUI');
+  // M100 visitante viene del ganador de M96 (AVANCE: visitanteDe 96) → Suiza.
+  const m100 = cruceEn(llave, 'cuartos', 100);
+  assert.equal(m100.visitante.equipoId, 'SUI');
+  assert.equal(m100.visitante.confirmado, true);
 });
 
 test('fasePorDefecto: sin R32 jugada, la ronda en curso es la R32', () => {
