@@ -135,6 +135,19 @@ test('los 4 fixtures de Cuartos (QF-97..100) existen con equipos y fase correcto
   }
 });
 
+test('los 2 fixtures de Semifinales (SF-101..102) existen con equipos y fase correctos', () => {
+  const esperado: Record<number, [string, string]> = {
+    101: ['FRA', 'ESP'], 102: ['ENG', 'ARG'],
+  };
+  for (const [numero, [local, visitante]] of Object.entries(esperado)) {
+    const p = partidoPorId(`SF-${numero}`);
+    assert.ok(p, `falta el fixture SF-${numero}`);
+    assert.equal(p!.fase, 'semifinal');
+    assert.equal(p!.equipoLocalId, local, `SF-${numero} local`);
+    assert.equal(p!.equipoVisitanteId, visitante, `SF-${numero} visitante`);
+  }
+});
+
 // ─── Marcador del cruce + propagación del ganador a la ronda siguiente ──
 // Cierra los 12 grupos (cualquier marcador) para que la R32 use sus fixtures
 // reales; luego inyecta el resultado de un cruce y verifica el avance.

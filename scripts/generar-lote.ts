@@ -55,6 +55,7 @@ const FILTROS: Record<string, (id: string) => boolean> = {
   r32: (id) => id.startsWith('R32-'),
   r16: (id) => id.startsWith('R16-'),
   cuartos: (id) => id.startsWith('QF-'),
+  semis: (id) => id.startsWith('SF-'),
   todos: () => true,
 };
 
