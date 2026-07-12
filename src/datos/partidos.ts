@@ -246,6 +246,36 @@ function cuartos(
   };
 }
 
+// ─── Semifinales (M101–M102) ──────────────────────────────────────────
+// Equipos resueltos tras cerrar los cuartos. Fecha/hora UTC/sede verificadas
+// contra medios oficiales (workflow adversarial). `sede` = clave de ESTADIOS.
+const FIXTURES_SEMIS: Partido[] = [
+  semis(101, '2026-07-14T19:00:00Z', 'FRA', 'ESP', 'AT&T Stadium, Dallas',   'Estados Unidos'),
+  semis(102, '2026-07-15T19:00:00Z', 'ENG', 'ARG', 'Mercedes-Benz, Atlanta', 'Estados Unidos'),
+];
+
+function semis(
+  numero: number,
+  fechaISO: string,
+  local: string,
+  visitante: string,
+  sede: string,
+  paisAnfitrion: Partido['paisAnfitrion']
+): Partido {
+  return {
+    id: `SF-${numero}`,
+    fechaISO,
+    sede,
+    paisAnfitrion,
+    equipoLocalId: local,
+    equipoVisitanteId: visitante,
+    // El bracket (eliminatorias) llama 'semis' a esta fase, pero Partido.fase
+    // usa 'semifinal'. El id 'SF-<n>' es lo que enlaza ambos (igual que R16).
+    fase: 'semifinal' satisfies FasePartido,
+    estado: 'programado',
+  };
+}
+
 /** Calendario completo (fase de grupos + Ronda de 32), ordenado por kickoff. */
 export const PARTIDOS: Partido[] = [
   ...FIXTURES.map((fixture): Partido => ({
@@ -262,6 +292,7 @@ export const PARTIDOS: Partido[] = [
   ...FIXTURES_R32,
   ...FIXTURES_R16,
   ...FIXTURES_CUARTOS,
+  ...FIXTURES_SEMIS,
 ].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
 
 /** Índice por ID para acceso O(1). */

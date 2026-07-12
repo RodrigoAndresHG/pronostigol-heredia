@@ -115,7 +115,8 @@ function TarjetaPartido({ partido, mostrarFecha = false, resultado }: Props) {
                     r32: 'Ronda de 32',
                     octavos: 'Octavos',
                     cuartos: 'Cuartos',
-                    semis: 'Semifinal',
+                    semifinal: 'Semifinal',
+                    tercer_puesto: 'Tercer puesto',
                     final: 'Final',
                   } as Record<string, string>
                 )[partido.fase] ?? partido.fase}

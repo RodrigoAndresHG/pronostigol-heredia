@@ -30,7 +30,7 @@ const CHIP: Record<string, string> = {
 const NUM_RONDA: Record<string, number> = { r32: 32, r16: 16, cuartos: 8, semis: 4, final: 2 };
 
 /** Prefijo de id de fixture por fase (las que tienen fixtures cargados). */
-const PREFIJO_ID: Record<string, string> = { r32: 'R32', r16: 'R16', cuartos: 'QF' };
+const PREFIJO_ID: Record<string, string> = { r32: 'R32', r16: 'R16', cuartos: 'QF', semis: 'SF' };
 /** Id del partido de un cruce (para fecha, link y consenso), o null si su fase aún no tiene fixtures. */
 function idCruce(fase: string, numero: number): string | null {
   const p = PREFIJO_ID[fase];
