@@ -31,10 +31,20 @@ function Inicio() {
     const ahora = new Date().getTime();
     const futuros = PARTIDOS.filter((p) => new Date(p.fechaISO).getTime() > ahora);
     const ultimo = PARTIDOS[PARTIDOS.length - 1];
-    const finalJugada =
-      ultimo.fase === 'final' && new Date(ultimo.fechaISO).getTime() <= ahora;
-    const estadoTorneo: 'proximo' | 'en-juego' | 'terminado' =
-      futuros.length > 0 ? 'proximo' : finalJugada ? 'terminado' : 'en-juego';
+    const inicioUltimo = new Date(ultimo.fechaISO).getTime();
+    const finalJugada = ultimo.fase === 'final' && inicioUltimo <= ahora;
+    // ¿el último partido cargado sigue EN JUEGO? (arrancó hace < 2.5 h, margen
+    // para 90' + alargue + penales). Si ya pasó ese lapso, estamos ENTRE RONDAS
+    // (la siguiente aún sin cargar), no "en juego".
+    const enJuego = inicioUltimo <= ahora && ahora - inicioUltimo < 2.5 * 60 * 60 * 1000;
+    const estadoTorneo: 'proximo' | 'en-juego' | 'entre-rondas' | 'terminado' =
+      futuros.length > 0
+        ? 'proximo'
+        : finalJugada
+          ? 'terminado'
+          : enJuego
+            ? 'en-juego'
+            : 'entre-rondas';
     return { proximo: futuros[0] ?? ultimo, estadoTorneo };
   }, []);
   const local = equipoPorId(proximo.equipoLocalId);
@@ -125,7 +135,9 @@ function Inicio() {
                 textoFinalizado={
                   estadoTorneo === 'terminado'
                     ? 'Hasta el próximo Mundial'
-                    : 'Partido en juego'
+                    : estadoTorneo === 'en-juego'
+                      ? 'Partido en juego'
+                      : 'Definiendo la próxima ronda'
                 }
               />
             </div>
