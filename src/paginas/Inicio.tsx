@@ -23,15 +23,19 @@ import { claveDiaLocal, fechaCompleta, horaLocal } from '../lib/zonaHoraria';
  *   5. CTA final hacia el método.
  */
 function Inicio() {
-  // El hero apunta al PRÓXIMO partido (no al inaugural, ya jugado): el siguiente
-  // con kickoff futuro; si el torneo terminó, el último del calendario.
-  const { proximo, hayFuturo } = useMemo(() => {
+  // El hero apunta al PRÓXIMO partido (el siguiente con kickoff futuro). El
+  // Mundial solo "terminó" cuando YA se jugó la FINAL — no cuando simplemente
+  // no hay fixtures futuros cargados (entre rondas, con un partido en juego o
+  // la siguiente ronda aún sin cargar): en ese caso el torneo sigue en marcha.
+  const { proximo, estadoTorneo } = useMemo(() => {
     const ahora = new Date().getTime();
     const futuros = PARTIDOS.filter((p) => new Date(p.fechaISO).getTime() > ahora);
-    return {
-      proximo: futuros[0] ?? PARTIDOS[PARTIDOS.length - 1],
-      hayFuturo: futuros.length > 0,
-    };
+    const ultimo = PARTIDOS[PARTIDOS.length - 1];
+    const finalJugada =
+      ultimo.fase === 'final' && new Date(ultimo.fechaISO).getTime() <= ahora;
+    const estadoTorneo: 'proximo' | 'en-juego' | 'terminado' =
+      futuros.length > 0 ? 'proximo' : finalJugada ? 'terminado' : 'en-juego';
+    return { proximo: futuros[0] ?? ultimo, estadoTorneo };
   }, []);
   const local = equipoPorId(proximo.equipoLocalId);
   const visitante = equipoPorId(proximo.equipoVisitanteId);
@@ -109,12 +113,20 @@ function Inicio() {
           {/* Cuenta regresiva al próximo partido */}
           <div className="mt-10 pt-8 border-t border-tinta-lineaFuerte/40 max-w-2xl">
             <p className="kicker">
-              {hayFuturo ? 'Faltan para el próximo partido' : 'El Mundial terminó'}
+              {estadoTorneo === 'proximo'
+                ? 'Faltan para el próximo partido'
+                : estadoTorneo === 'terminado'
+                  ? 'El Mundial terminó'
+                  : 'Torneo en marcha'}
             </p>
             <div className="mt-4">
               <CuentaRegresiva
                 fechaObjetivoISO={proximo.fechaISO}
-                textoFinalizado={hayFuturo ? 'Hay partido en juego' : 'Hasta el próximo Mundial'}
+                textoFinalizado={
+                  estadoTorneo === 'terminado'
+                    ? 'Hasta el próximo Mundial'
+                    : 'Partido en juego'
+                }
               />
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px] text-tinta-mute">
