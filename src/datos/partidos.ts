@@ -276,6 +276,36 @@ function semis(
   };
 }
 
+// ─── LA FINAL (M104) ──────────────────────────────────────────────────
+// España vs Argentina. Fecha/hora UTC/sede verificadas por 3 fuentes (workflow
+// adversarial), con la conversión a UTC triple-validada por vías independientes
+// (UTC−4 explícito, prime time europeo 21:00 CEST, 05:00 AEST del lunes).
+// ⚠️ Revalidar contra fifa.com en los días previos: FIFA ha movido horarios de
+// inicio en mundiales anteriores por transmisión o clima.
+const FIXTURES_FINAL: Partido[] = [
+  granFinal(104, '2026-07-19T19:00:00Z', 'ESP', 'ARG', 'MetLife Stadium, Nueva York', 'Estados Unidos'),
+];
+
+function granFinal(
+  numero: number,
+  fechaISO: string,
+  local: string,
+  visitante: string,
+  sede: string,
+  paisAnfitrion: Partido['paisAnfitrion']
+): Partido {
+  return {
+    id: `F-${numero}`,
+    fechaISO,
+    sede,
+    paisAnfitrion,
+    equipoLocalId: local,
+    equipoVisitanteId: visitante,
+    fase: 'final' satisfies FasePartido,
+    estado: 'programado',
+  };
+}
+
 /** Calendario completo (fase de grupos + Ronda de 32), ordenado por kickoff. */
 export const PARTIDOS: Partido[] = [
   ...FIXTURES.map((fixture): Partido => ({
@@ -293,6 +323,7 @@ export const PARTIDOS: Partido[] = [
   ...FIXTURES_R16,
   ...FIXTURES_CUARTOS,
   ...FIXTURES_SEMIS,
+  ...FIXTURES_FINAL,
 ].sort((a, b) => a.fechaISO.localeCompare(b.fechaISO));
 
 /** Índice por ID para acceso O(1). */

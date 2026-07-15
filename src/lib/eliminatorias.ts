@@ -155,7 +155,7 @@ export function construirLlave(resultados: ResultadoMin[]): Llave {
   // Prefijo del id de fixture por fase (las rondas con fixtures cargados). Al
   // cargar cuartos/semis/final basta añadirlos aquí para que sus resultados se
   // adjunten y sus ganadores propaguen igual que R32→octavos.
-  const PREFIJO_FIXTURE: Record<string, string> = { r32: 'R32', r16: 'R16', cuartos: 'QF', semis: 'SF' };
+  const PREFIJO_FIXTURE: Record<string, string> = { r32: 'R32', r16: 'R16', cuartos: 'QF', semis: 'SF', final: 'F' };
   // Quién avanza de cada cruce ya resuelto → alimenta la ronda siguiente.
   const ganadorDe = new Map<number, string>();
 
