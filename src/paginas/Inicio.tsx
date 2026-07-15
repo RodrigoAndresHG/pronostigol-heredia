@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { PartidoCalificado } from '../tipos';
+import type { PartidoCalificado, BoletinActor } from '../tipos';
 import { PARTIDOS } from '../datos/partidos.js';
 import { equipoPorId } from '../datos/equipos.js';
 import { estadioPorSede, rutaImagenEstadio } from '../datos/estadios.js';
@@ -9,6 +9,7 @@ import { usePredicciones } from '../juego/usePredicciones';
 import CuentaRegresiva from '../componentes/visual/CuentaRegresiva';
 import CapaParticulas from '../componentes/visual/CapaParticulas';
 import LlaveCompacta from '../componentes/LlaveCompacta';
+import VeredictoFinal from '../componentes/VeredictoFinal';
 import { CanalWhatsApp, PuenteMetodo } from '../componentes/Llamados';
 import Reveal from '../movimiento/Reveal';
 import { claveDiaLocal, fechaCompleta, horaLocal } from '../lib/zonaHoraria';
@@ -64,14 +65,22 @@ function Inicio() {
   const [resultadosPorId, setResultadosPorId] = useState<Map<string, PartidoCalificado>>(
     () => new Map()
   );
+  // El boletín ya viene CALCULADO del servidor; nos quedamos con la fila del
+  // Consenso para el track record del Veredicto Final (así no hace falta un
+  // segundo fetch de /api/historial ni recalcular el porcentaje aquí).
+  const [balanceConsenso, setBalanceConsenso] = useState<BoletinActor | undefined>();
   const consensos = usePredicciones();
   useEffect(() => {
     let cancelado = false;
     fetch('/api/historial')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { registros?: PartidoCalificado[] } | null) => {
-        if (!cancelado && d?.registros) {
+      .then((d: { registros?: PartidoCalificado[]; boletin?: BoletinActor[] } | null) => {
+        if (cancelado || !d) return;
+        if (d.registros) {
           setResultadosPorId(new Map(d.registros.map((r) => [r.partidoId, r])));
+        }
+        if (d.boletin) {
+          setBalanceConsenso(d.boletin.find((b) => b.actor === 'Consenso'));
         }
       })
       .catch(() => {});
@@ -79,6 +88,12 @@ function Inicio() {
       cancelado = true;
     };
   }, []);
+
+  // La final tiene sección propia (el Veredicto Final), pero solo cuando toca:
+  // cuando es el próximo partido o cuando ya se jugó.
+  const laFinal = useMemo(() => PARTIDOS.find((p) => p.fase === 'final'), []);
+  const mostrarVeredicto =
+    !!laFinal && (proximo.id === laFinal.id || resultadosPorId.has(laFinal.id));
 
   return (
     <div>
@@ -172,6 +187,16 @@ function Inicio() {
           </div>
         </div>
       </section>
+
+      {/* ─── EL VEREDICTO FINAL (solo cuando toca la final) ─────────── */}
+      {mostrarVeredicto && laFinal && (
+        <VeredictoFinal
+          partido={laFinal}
+          consenso={consensos.get(laFinal.id)}
+          balance={balanceConsenso}
+          resultado={resultadosPorId.get(laFinal.id)}
+        />
+      )}
 
       {/* ─── LA LLAVE (protagonista) ────────────────────────────────── */}
       <section

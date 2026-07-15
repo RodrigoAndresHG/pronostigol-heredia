@@ -56,7 +56,9 @@ const FILTROS: Record<string, (id: string) => boolean> = {
   r16: (id) => id.startsWith('R16-'),
   cuartos: (id) => id.startsWith('QF-'),
   semis: (id) => id.startsWith('SF-'),
-  final: (id) => id.startsWith('F-'),
+  // Ojo: 'F-' a secas colisiona con el Grupo F (F-MD1-1, F-MD2-2...). La final
+  // es 'F-<número>' y nada más.
+  final: (id) => /^F-\d+$/.test(id),
   todos: () => true,
 };
 
