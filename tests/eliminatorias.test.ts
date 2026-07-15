@@ -135,6 +135,17 @@ test('los 4 fixtures de Cuartos (QF-97..100) existen con equipos y fase correcto
   }
 });
 
+test('el fixture de LA FINAL (F-104) existe: ESP vs ARG, fase final', () => {
+  const p = partidoPorId('F-104');
+  assert.ok(p, 'falta el fixture F-104');
+  assert.equal(p!.fase, 'final');
+  assert.equal(p!.equipoLocalId, 'ESP');
+  assert.equal(p!.equipoVisitanteId, 'ARG');
+  // Es el ÚLTIMO del calendario: de eso depende que el hero sepa que el
+  // Mundial terminó (ultimo.fase === 'final') una vez jugada.
+  assert.equal(PARTIDOS[PARTIDOS.length - 1].id, 'F-104');
+});
+
 test('los 2 fixtures de Semifinales (SF-101..102) existen con equipos y fase correctos', () => {
   const esperado: Record<number, [string, string]> = {
     101: ['FRA', 'ESP'], 102: ['ENG', 'ARG'],
