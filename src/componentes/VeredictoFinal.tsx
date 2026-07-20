@@ -26,8 +26,8 @@ interface Props {
   consenso?: ConsensoPartido;
   /** Fila 'Consenso' del boletín de calibración (aciertos/total del torneo). */
   balance?: BoletinActor;
-  /** Resultado, si la final ya se jugó. */
-  resultado?: { golesLocal: number; golesVisitante: number };
+  /** Resultado, si la final ya se jugó. `consensoAcerto` lo calcula el servidor. */
+  resultado?: { golesLocal: number; golesVisitante: number; consensoAcerto?: boolean };
 }
 
 function VeredictoFinal({ partido, consenso, balance, resultado }: Props) {
@@ -49,6 +49,7 @@ function VeredictoFinal({ partido, consenso, balance, resultado }: Props) {
   const margen = Math.abs(pVisitante - pLocal);
 
   const jugada = !!resultado;
+  const acertoConsenso = resultado?.consensoAcerto === true;
   const pctAcierto = balance ? Math.round(balance.tasaAcierto * 100) : null;
 
   return (
@@ -126,13 +127,47 @@ function VeredictoFinal({ partido, consenso, balance, resultado }: Props) {
               </div>
             </div>
 
-            {/* La lectura honesta: qué tan ajustada es */}
+            {/* La lectura honesta. Antes del partido es una llamada; después,
+                un veredicto que se compara con lo que pasó de verdad. */}
             <p className="mt-5 text-[15px] text-tinta-cuerpo leading-relaxed">
-              {favorito ? (
+              {!favorito ? (
+                <>El consenso no encontró favorito claro: la final era un volado.</>
+              ) : jugada ? (
+                <>
+                  Las 3 IAs se inclinaron por{' '}
+                  <span className="text-tinta-titulo font-semibold">{favorito.nombre}</span> por{' '}
+                  <span className="text-tinta-titulo">
+                    {margen} {margen === 1 ? 'punto' : 'puntos'}
+                  </span>
+                  {consenso.marcador && (
+                    <>
+                      , con un {' '}
+                      <span className="font-mono text-tinta-titulo">{consenso.marcador}</span>
+                    </>
+                  )}
+                  .{' '}
+                  {acertoConsenso ? (
+                    <>
+                      Y <span className="text-verde font-semibold">acertaron</span>: la llamada más
+                      ajustada del torneo salió bien.
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-tinta-titulo font-semibold">Se equivocaron</span> — y
+                      queda registrado, como los otros {' '}
+                      {balance ? balance.total - balance.aciertos : ''} fallos del torneo.
+                    </>
+                  )}
+                </>
+              ) : (
                 <>
                   Las 3 IAs se inclinan por{' '}
                   <span className="text-tinta-titulo font-semibold">{favorito.nombre}</span>, pero
-                  apenas: <span className="text-tinta-titulo">{margen} puntos</span> lo separan de{' '}
+                  apenas:{' '}
+                  <span className="text-tinta-titulo">
+                    {margen} {margen === 1 ? 'punto' : 'puntos'}
+                  </span>{' '}
+                  lo {margen === 1 ? 'separa' : 'separan'} de{' '}
                   {favorito.id === local.id ? visitante.nombre : local.nombre}
                   {consenso.marcador && (
                     <>
@@ -143,8 +178,6 @@ function VeredictoFinal({ partido, consenso, balance, resultado }: Props) {
                   . De las 103 predicciones del torneo,{' '}
                   <span className="text-tinta-titulo">solo una fue más ajustada</span>.
                 </>
-              ) : (
-                <>El consenso no encuentra favorito claro: la final es un volado.</>
               )}
             </p>
 
@@ -174,9 +207,19 @@ function VeredictoFinal({ partido, consenso, balance, resultado }: Props) {
                   aciertos del consenso
                 </p>
                 <p className="mt-4 text-[15px] text-tinta-cuerpo leading-relaxed">
-                  Cada predicción quedó publicada <span className="text-tinta-titulo">antes</span>{' '}
-                  del partido — con los fallos incluidos. Eso es lo que hace que este{' '}
-                  {pctAcierto}% signifique algo.
+                  {jugada ? (
+                    <>
+                      Balance cerrado del Mundial. Cada predicción se publicó{' '}
+                      <span className="text-tinta-titulo">antes</span> del partido — con los fallos
+                      incluidos. Eso es lo que hace que este {pctAcierto}% signifique algo.
+                    </>
+                  ) : (
+                    <>
+                      Cada predicción quedó publicada{' '}
+                      <span className="text-tinta-titulo">antes</span> del partido — con los fallos
+                      incluidos. Eso es lo que hace que este {pctAcierto}% signifique algo.
+                    </>
+                  )}
                 </p>
               </>
             ) : (
